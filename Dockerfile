@@ -1,9 +1,10 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Install system dependencies, and apply Debian security updates the base
+# image hasn't picked up yet
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     lvm2 \
     smartmontools \
     util-linux \
@@ -20,8 +21,10 @@ WORKDIR /app
 COPY pyproject.toml LICENSE README.md ./
 COPY homelab_storage_monitor/ ./homelab_storage_monitor/
 
-# Install Python package
-RUN pip install --no-cache-dir -e .
+# Install Python package, then drop pip: nothing uses it at runtime, and its
+# vendored libraries (urllib3, msgpack, setuptools' pkg_resources) are a
+# recurring source of scanner findings
+RUN pip install --no-cache-dir -e . && pip uninstall -y pip
 
 # Create data directory
 RUN mkdir -p /var/lib/hsm && chown hsm:hsm /var/lib/hsm
