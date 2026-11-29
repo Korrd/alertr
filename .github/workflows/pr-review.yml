@@ -4,6 +4,11 @@ name: Claude review
 # Advisory: it never fails the PR. Only PRs from branches of this repo: a
 # fork's PR gets no secrets, and its code must not run on the home server.
 # Needs the CLAUDE_CODE_OAUTH_TOKEN secret; without it there is no review.
+# A PR from a branch here runs its own version of this workflow and its
+# scripts, with the secret. That is safe only because pushing a branch takes
+# write access, which already allows pushing to main: never give it to
+# anyone else. Fork PRs, which anyone can open, are the boundary, and are
+# skipped below.
 
 on:
   pull_request:
