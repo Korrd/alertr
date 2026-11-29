@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.15-slim AS base
+# CI passes the tag pinned to the digest it resolved, so every build in a
+# run starts from the same image.
+ARG BASE_IMAGE=python:3.15-slim
+FROM ${BASE_IMAGE} AS base
 
 # Install system dependencies, and apply Debian security updates the base
 # image hasn't picked up yet

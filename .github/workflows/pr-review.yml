@@ -51,4 +51,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat "$RUNNER_TEMP/review/review.md" >> "$GITHUB_STEP_SUMMARY"
-          scripts/pr-comment.sh claude-review "$RUNNER_TEMP/review/review.md"
+          scripts/pr_comment.py claude-review "$RUNNER_TEMP/review/review.md"

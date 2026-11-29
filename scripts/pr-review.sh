@@ -42,19 +42,28 @@ Write Markdown for a PR comment. Start with one line: \"No findings.\" or the nu
 # Read-only tools, and no reading the process environment or Claude's own
 # files, where the token is.
 settings='{"permissions": {"deny": ["Read(//proc/**)", "Read(//sys/**)", "Read(~/**)"]}}'
+# --setting-sources user: the checkout's own .claude/ settings, and the hooks
+# in them, would otherwise run in here with the token. HOME is an empty
+# tmpfs, so no user settings exist either. --strict-mcp-config does the same
+# for MCP servers the checkout could configure.
 "$engine" run --rm \
   --user "$(id -u):$(id -g)" \
+  --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 \
+  --read-only --tmpfs /tmp \
   --volume "$PWD:/repo:ro" --workdir /repo \
   --volume "$out:/out" \
   --env CLAUDE_CODE_OAUTH_TOKEN \
   alertr-review \
   timeout 20m claude -p "$prompt" \
+  --setting-sources user \
+  --strict-mcp-config \
   --allowedTools Read Grep Glob \
   --disallowedTools Bash Edit Write NotebookEdit WebFetch WebSearch \
   --settings "$settings" \
   --no-session-persistence \
   --output-format text > "$out/review.body.md"
 
+# A last check, not the control: it only catches the token written as is.
 if grep -q -F "$CLAUDE_CODE_OAUTH_TOKEN" "$out/review.body.md" || grep -q -E 'sk-ant-[A-Za-z0-9_-]{20,}' "$out/review.body.md"; then
   echo "The review contains a token, so it is not posted." >&2
   exit 1
