@@ -26,7 +26,7 @@
 - **Only the collector is privileged.** The dashboard runs unprivileged: nothing under `web/` runs subprocesses or touches devices, and it reads what the collector stored.
 - **Dashboard input is validated.** A bad query parameter returns 422, never 500.
 - **This repo is public.** No secrets, hostnames, IP addresses, disk serials or other details of a real homelab in code, tests, fixtures or screenshots.
-- **CI runs on the home server.** Workflows pin actions to a commit, give each job only the permissions it needs, and never run code from a fork's PR with secrets.
+- **CI runs on the home server.** Workflows pin actions to a commit and give each job only the permissions it needs. Code from a fork's PR never runs there: it goes to GitHub's runners, without secrets, or doesn't run.
 
 ## Writing
 
