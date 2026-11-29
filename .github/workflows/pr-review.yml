@@ -1,0 +1,54 @@
+name: Claude review
+
+# Claude reviews each PR against CLAUDE.md and posts the result as a comment.
+# Advisory: it never fails the PR. Only PRs from branches of this repo: a
+# fork's PR gets no secrets, and its code must not run on the home server.
+# Needs the CLAUDE_CODE_OAUTH_TOKEN secret; without it there is no review.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on:
+      - self-hosted
+      - home-server
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write # the review comment
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Review
+        id: review
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/pr-review.sh "$BASE_SHA" "$RUNNER_TEMP/review"
+
+      - name: Post the review
+        if: steps.review.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "$RUNNER_TEMP/review/review.md" >> "$GITHUB_STEP_SUMMARY"
+          scripts/pr-comment.sh claude-review "$RUNNER_TEMP/review/review.md"
