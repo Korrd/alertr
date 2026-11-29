@@ -1,6 +1,6 @@
 name: Claude review
 
-# Claude reviews each PR against CLAUDE.md and posts the result as a comment.
+# Claude reviews each PR against AGENTS.md and posts the result as a comment.
 # Advisory: it never fails the PR. Only PRs from branches of this repo: a
 # fork's PR gets no secrets, and its code must not run on the home server.
 # Needs the CLAUDE_CODE_OAUTH_TOKEN secret; without it there is no review.

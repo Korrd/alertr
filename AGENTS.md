@@ -1,8 +1,9 @@
-# Claude rules for this repo
+# Rules for coding agents in this repo
 
 ## General
 
-- **Commit and push only when Vic asks for that change.** Otherwise leave changes uncommitted in the working tree.
+- **Commit and push only when the maintainer asks for that change.** Otherwise leave changes uncommitted in the working tree.
+- **These rules live only in this file.** Don't add a `CLAUDE.md` or `CLAUDE.local.md` here or above: Claude Code then stops reading `AGENTS.md`.
 - **Do the simplest thing that works.** No new dependency, tool or component unless the need is real.
 - **A change isn't done until it's verified.** `ruff check .` and `pytest` pass. A change to the image is built and run: the CLI starts, the dashboard answers, and trivy finds no high or critical vulnerability with a fix.
 

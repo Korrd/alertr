@@ -12,9 +12,22 @@ export MARKER="<!-- $name -->"
 api="https://api.github.com/repos/$GITHUB_REPOSITORY"
 auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
 
-id=$(curl -fsS "${auth[@]}" "$api/issues/$PR_NUMBER/comments?per_page=100" \
-  | python3 -c 'import json, os, sys
-print(next((c["id"] for c in json.load(sys.stdin) if c["body"].startswith(os.environ["MARKER"])), ""))')
+# Its earlier comment: posted by the Actions bot and starting with the marker,
+# on any page. Anyone can comment on a public repo, so the marker alone
+# isn't enough.
+id=""
+page=1
+while :; do
+  found=$(curl -fsS "${auth[@]}" "$api/issues/$PR_NUMBER/comments?per_page=100&page=$page" \
+    | python3 -c 'import json, os, sys
+comments = json.load(sys.stdin)
+mine = [c["id"] for c in comments if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(os.environ["MARKER"])]
+print(mine[0] if mine else "-", len(comments))')
+  read -r id count <<< "$found"
+  [ "$id" = "-" ] && id=""
+  if [ -n "$id" ] || [ "$count" -lt 100 ]; then break; fi
+  page=$((page + 1))
+done
 
 # GitHub refuses comments over 65,536 characters.
 python3 -c 'import json, os, sys

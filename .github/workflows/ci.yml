@@ -13,7 +13,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "0 13 * * 1" # Mondays, 14:00 Madrid in winter, 15:00 in summer
+    - cron: "0 13 * * 1" # Mondays, 13:00 UTC
   workflow_dispatch:
 
 permissions: {}
