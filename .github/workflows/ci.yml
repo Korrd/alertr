@@ -5,7 +5,8 @@ name: Test, Build & Push
 # anything is pushed. PRs build and scan but never push.
 # The weekly run rebuilds from scratch, so Debian and Python security fixes
 # reach :latest without a code change.
-# A fork's PR runs on GitHub's runners: code from outside never runs on the
+# A PR whose branch isn't in this repo, such as a fork's or one whose fork
+# was deleted, runs on GitHub's runners: code from outside never runs on the
 # home server.
 
 on:
@@ -31,7 +32,7 @@ env:
 jobs:
   workflows:
     name: Lint workflows
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'home-server' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'home-server' }}
     permissions:
       contents: read
     steps:
@@ -53,7 +54,7 @@ jobs:
 
   test:
     name: Lint and Test
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'home-server' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'home-server' }}
     permissions:
       contents: read
     steps:
@@ -79,7 +80,7 @@ jobs:
   image:
     name: Build, scan and push image
     needs: [workflows, test]
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'home-server' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'home-server' }}
     permissions:
       contents: read
       packages: write
