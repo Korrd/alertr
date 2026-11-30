@@ -36,18 +36,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # The checkout is GitHub's merge of the PR into main, and its first
+          # parent is that main, so the diff against it is exactly the PR.
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Review
         id: review
         continue-on-error: true
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: scripts/pr-review.sh "$BASE_SHA" "$RUNNER_TEMP/review"
+        run: scripts/pr-review.sh HEAD^1 "$RUNNER_TEMP/review"
 
       - name: Post the review
         if: steps.review.outcome == 'success'
