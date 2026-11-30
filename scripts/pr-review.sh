@@ -61,18 +61,7 @@ settings='{"permissions": {"deny": ["Read(//proc/**)", "Read(//sys/**)", "Read(~
   --disallowedTools Bash Edit Write NotebookEdit WebFetch WebSearch \
   --settings "$settings" \
   --no-session-persistence \
-  --output-format text > "$out/review.body.md"
+  --output-format text > "$out/review.body.md" || status=$?
 
-# A last check, not the control: it only catches the token written as is.
-if grep -q -F "$CLAUDE_CODE_OAUTH_TOKEN" "$out/review.body.md" || grep -q -E 'sk-ant-[A-Za-z0-9_-]{20,}' "$out/review.body.md"; then
-  echo "The review contains a token, so it is not posted." >&2
-  exit 1
-fi
-
-{
-  echo "## Claude review"
-  echo
-  cat "$out/review.body.md"
-  echo
-  echo "<sub>Read-only review against AGENTS.md, by scripts/pr-review.sh. It does not block merging.</sub>"
-} > "$out/review.md"
+# Withholds output with a token in it, and reports a failed or empty run.
+python3 scripts/review_body.py "${status:-0}" "$out/review.body.md" "$out/review.md"
